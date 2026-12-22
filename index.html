@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Price Trend Predictor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>STOCK PRICE TREND PREDICTOR</h1></header>
+<main>
+  <p class="crumb">Dashboard / Market direction analysis</p>
+  <section class="card controls">
+    <label class="btn">Upload stock.csv<input type="file" id="file" accept=".csv" hidden></label>
+    <button class="btn alt" id="sample">Use sample data</button>
+    <span id="status">Choose a CSV with Date, Open, High, Low, Close, Volume.</span>
+  </section>
+  <div id="results" hidden>
+    <section class="card signal">
+      <h2>NEXT TRADING DAY SIGNAL</h2>
+      <div id="signal" class="big"></div>
+      <small id="basis"></small>
+    </section>
+    <div class="grid">
+      <section class="card"><h2>LOGISTIC REGRESSION</h2><p id="lr"></p></section>
+      <section class="card"><h2>RANDOM FOREST</h2><p id="rf"></p></section>
+      <section class="card"><h2>MODEL AGREEMENT</h2><p id="agree"></p></section>
+    </div>
+    <section class="card"><h2>MODEL EVALUATION (test data)</h2><div class="scroll"><table id="metrics"></table></div></section>
+    <section class="card"><h2>CLOSING PRICE</h2><canvas id="chart" height="280"></canvas></section>
+    <section class="card">
+      <h2>RECENT PREDICTIONS</h2>
+      <div class="scroll"><table><thead><tr><th>DATE</th><th>CLOSING PRICE</th><th>MODEL SIGNAL</th><th>ACTUAL</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <button class="btn alt" id="download">Download prediction_results.csv</button>
+    </section>
+  </div>
+  <p class="note">Academic demonstration only. This is not investment advice.</p>
+</main>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

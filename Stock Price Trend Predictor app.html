@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stock Price Trend Predictor</title>
+<meta name="claude:search" content="A mini project website for a Stock Price Trend Predictor. Load the prediction results CSV made by the Python script, or view sample data, to see signals, accuracy and a closing price chart.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--card:#fff;--fg:#17233a;--line:#d8deea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b2d;--card:#1a2942;--fg:#e8eef7;--line:#31456a}}
+:root[data-theme="dark"]{--bg:#0f1b2d;--card:#1a2942;--fg:#e8eef7;--line:#31456a}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;overflow-x:auto}
+.big{font-size:42px;font-weight:700}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left}svg{width:100%;height:200px}
+button,input{font:inherit;margin:4px 8px 4px 0;max-width:100%}
+</style></head><body><main>
+<h1>Stock Price Trend Predictor</h1>
+<p>Predicts UP or DOWN only when Logistic Regression and Random Forest agree; otherwise UNCERTAIN.</p>
+<div class="card"><label>Load <b>prediction_results.csv</b> from the Python script:<br><input type="file" id="f" accept=".csv"></label><br><button id="demo">Show sample data</button><p id="msg">No data loaded.</p></div>
+<div class="card">Signal for the last test day<div class="big" id="sig">—</div><div id="acc"></div></div>
+<div class="card"><h3>Closing price</h3><svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg></div>
+<div class="card"><h3>Recent predictions</h3><table id="t"></table></div>
+<p><small>Academic demonstration only, not investment advice. Mini project by Dhanya K.</small></p>
+</main><script>
+const $=id=>document.getElementById(id);
+function show(rows,label){
+  if(!rows.length){$("msg").textContent="This file has no Date, Close, Signal and Actual columns.";return}
+  $("msg").textContent=label;
+  $("sig").textContent=rows.at(-1).Signal;
+  const agreed=rows.filter(r=>r.Signal!=="UNCERTAIN"), right=agreed.filter(r=>r.Signal===r.Actual).length;
+  $("acc").textContent=`Models agreed on ${agreed.length} of ${rows.length} days`+(agreed.length?`; correct on ${(right/agreed.length*100).toFixed(1)}% of those.`:".");
+  const c=rows.map(r=>+r.Close), lo=Math.min(...c), span=Math.max(...c)-lo||1;
+  $("chart").innerHTML=`<polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${c.map((v,i)=>`${i*600/Math.max(c.length-1,1)},${190-(v-lo)/span*180}`).join(" ")}"/>`;
+  const t=$("t"); t.innerHTML="";
+  [["Date","Close","Signal","Actual"],...rows.slice(-15).map(r=>[r.Date,(+r.Close).toFixed(2),r.Signal,r.Actual])].forEach((row,i)=>{
+    const tr=t.insertRow(); row.forEach(v=>{const td=document.createElement(i?"td":"th");td.textContent=v;tr.appendChild(td)})});
+}
+$("f").onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  const [head,...lines]=(await file.text()).trim().split(/\r?\n/).map(l=>l.split(","));
+  const ok=["Date","Close","Signal","Actual"].every(k=>head.includes(k));
+  show(ok?lines.map(l=>Object.fromEntries(head.map((h,i)=>[h,l[i]]))):[],"Showing results from "+file.name);
+};
+$("demo").onclick=()=>{
+  const s=["UP","DOWN","UNCERTAIN"];
+  show(Array.from({length:30},(_,i)=>({Date:"Day "+(i+1),Close:100+i*.4+3*Math.sin(i),Signal:s[i%3],Actual:s[(i*i)%2]})),"SAMPLE DATA: made-up values, not real results.");
+};
+</script></body></html>
